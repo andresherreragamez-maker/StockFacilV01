@@ -28,15 +28,17 @@
         </div>
         <div class="col-md-2">
             <label class="form-label">Tipo</label>
-            <select class="form-select" name="tipo">
+            <select class="form-select" name="tipo" id="tipo">
                 <option value="ENTRADA" ${movimiento.tipo == 'ENTRADA' ? 'selected' : ''}>Entrada</option>
                 <option value="SALIDA" ${movimiento.tipo == 'SALIDA' ? 'selected' : ''}>Salida</option>
+                <option value="AJUSTE" ${movimiento.tipo == 'AJUSTE' ? 'selected' : ''}>Ajuste</option>
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label">Cantidad</label>
-            <input class="form-control" name="cantidad" type="number" min="1" required
-                   value="${movimiento.cantidad > 0 ? movimiento.cantidad : ''}">
+            <label class="form-label" id="labelCantidad">Cantidad</label>
+            <input class="form-control" name="cantidad"
+                   id="cantidad" type="number" min="1" required
+                   value="${not empty movimiento ? movimiento.cantidad : ''}">
         </div>
         <div class="col-md-3">
             <label class="form-label">Nota</label>
@@ -59,7 +61,11 @@
             <tr>
                 <td>${m.fechaTexto}</td>
                 <td><c:out value="${m.nombreProducto}"/></td>
-                <td><span class="badge ${m.tipo == 'ENTRADA' ? 'text-bg-success' : 'text-bg-secondary'}">${m.tipo}</span></td>
+                <td>
+                    <span class="badge ${m.tipo == 'ENTRADA' ? 'text-bg-success' : m.tipo == 'AJUSTE' ? 'text-bg-warning' : 'text-bg-secondary'}">
+                        ${m.tipo}
+                    </span>
+                </td>
                 <td class="text-end">${m.cantidad}</td>
                 <td><c:out value="${m.nombreUsuario}"/></td>
                 <td><c:out value="${m.nota}"/></td>
@@ -67,5 +73,25 @@
         </c:forEach>
     </tbody>
 </table>
+
+<script>
+    const tipo = document.getElementById("tipo");
+    const cantidad = document.getElementById("cantidad");
+    const labelCantidad = document.getElementById("labelCantidad");
+
+    function actualizarCantidad() {
+        if (tipo.value === "AJUSTE") {
+            cantidad.min = "0";
+            labelCantidad.textContent = "Stock contado";
+        } else {
+            cantidad.min = "1";
+            labelCantidad.textContent = "Cantidad";
+        }
+    }
+
+    tipo.addEventListener("change", actualizarCantidad);
+
+    actualizarCantidad();
+</script>
 
 <%@ include file="../comun/pie.jsp" %>

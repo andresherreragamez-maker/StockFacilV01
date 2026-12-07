@@ -21,6 +21,11 @@
                         <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/categorias">Categorías</a></li>
                         <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/productos">Productos</a></li>
                         <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/movimientos">Movimientos</a></li>
+                        
+                        <c:if test="${sessionScope.usuario.rol == 'ADMIN'}">
+                        <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/usuarios">Usuarios</a></li>
+                        </c:if>
+                        
                     </ul>
 
                     <span class="navbar-text me-3">

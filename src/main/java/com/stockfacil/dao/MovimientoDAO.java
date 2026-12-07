@@ -42,51 +42,98 @@ public class MovimientoDAO {
 
         return lista;
     }
-    
-    public void registrar(Movimiento m) throws SQLException, StockInsuficienteException {
+
+    public void registrar(Movimiento m)
+            throws SQLException, StockInsuficienteException {
+
         Connection con = Conexion.obtener();
+
         try {
-           con.setAutoCommit(false);                       // 1. Empieza la transacción
-            // 2. Leer el stock actual (FOR UPDATE bloquea la fila hasta el commit)
+            // 1. Iniciar la transacción.
+            con.setAutoCommit(false);
+
+            // 2. Consultar el stock actual del producto.
             int stockActual;
+
             try (PreparedStatement ps = con.prepareStatement(
-                    "SELECT stock FROM producto WHERE id_producto = ? FOR UPDATE")) {
+                    "SELECT stock FROM producto "
+                    + "WHERE id_producto = ? FOR UPDATE")) {
+
                 ps.setInt(1, m.getIdProducto());
+
                 try (ResultSet rs = ps.executeQuery()) {
-                    if (!rs.next()) throw new SQLException("El producto no existe.");
+
+                    if (!rs.next()) {
+                        throw new SQLException("El producto no existe.");
+                    }
+
                     stockActual = rs.getInt("stock");
                 }
             }
-            // 3. Calcular el nuevo stock y validar la regla
-            int nuevoStock = "ENTRADA".equals(m.getTipo())
-                    ? stockActual + m.getCantidad()
-                    : stockActual - m.getCantidad();
+
+            // 3. Calcular el nuevo stock según el movimiento.
+            int nuevoStock;
+
+            switch (m.getTipo()) {
+
+                case "ENTRADA":
+                    nuevoStock = stockActual + m.getCantidad();
+                    break;
+
+                case "SALIDA":
+                    nuevoStock = stockActual - m.getCantidad();
+                    break;
+
+                case "AJUSTE":
+                    nuevoStock = m.getCantidad();
+                    break;
+
+                default:
+                    throw new SQLException("Tipo de movimiento inválido.");
+            }
+
+            // Validar que el stock no sea negativo.
             if (nuevoStock < 0) {
                 throw new StockInsuficienteException(
-                        "Stock insuficiente: hay " + stockActual + " unidades y se quieren sacar " + m.getCantidad() + ".");
+                        "Stock insuficiente o cantidad inválida. "
+                        + "Stock actual: " + stockActual + " unidades.");
             }
-            // 4. Guardar el movimiento
+
+            // 4. Guardar el movimiento en el historial.
             try (PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO movimiento (id_producto, tipo, cantidad, id_usuario, nota) VALUES (?, ?, ?, ?, ?)")) {
+                    "INSERT INTO movimiento "
+                    + "(id_producto, tipo, cantidad, id_usuario, nota) "
+                    + "VALUES (?, ?, ?, ?, ?)")) {
+
                 ps.setInt(1, m.getIdProducto());
                 ps.setString(2, m.getTipo());
                 ps.setInt(3, m.getCantidad());
                 ps.setInt(4, m.getIdUsuario());
                 ps.setString(5, m.getNota());
+
                 ps.executeUpdate();
             }
-            // 5. Actualizar el stock del producto
+
+            // 5. Actualizar el stock del producto.
             try (PreparedStatement ps = con.prepareStatement(
                     "UPDATE producto SET stock = ? WHERE id_producto = ?")) {
+
                 ps.setInt(1, nuevoStock);
                 ps.setInt(2, m.getIdProducto());
+
                 ps.executeUpdate();
             }
-            con.commit();                                   // 6. Todo bien: se confirma
+
+            // 6. Confirmar la transacción.
+            con.commit();
+
         } catch (SQLException | StockInsuficienteException e) {
-            con.rollback();                                 // 6. Algo falló: se deshace todo
+
+            con.rollback();
             throw e;
+
         } finally {
+
             con.setAutoCommit(true);
             con.close();
         }
@@ -109,4 +156,5 @@ public class MovimientoDAO {
         return m;
     }
 }
+
 

@@ -6,10 +6,12 @@
 
     <h1 class="h3">Productos</h1>
 
-    <a class="btn btn-primary"
-       href="${pageContext.request.contextPath}/productos?accion=nuevo">
-        Nuevo producto
-    </a>
+    <c:if test="${sessionScope.usuario.rol == 'ADMIN'}">
+        <a class="btn btn-primary"
+           href="${pageContext.request.contextPath}/productos?accion=nuevo">
+            Nuevo producto
+        </a>
+    </c:if>
 
 </div>
 
@@ -33,7 +35,7 @@
                 <c:forEach var="cat" items="${categorias}">
 
                     <option value="${cat.idCategoria}"
-                        ${idCategoriaSeleccionada == cat.idCategoria.toString() ? 'selected' : ''}>
+                            ${idCategoriaSeleccionada == cat.idCategoria.toString() ? 'selected' : ''}>
 
                         <c:out value="${cat.nombre}"/>
 
@@ -77,15 +79,17 @@
                 <td class="text-end">${p.stock} <c:if test="${p.stockBajo}"><span class="badge text-bg-warning">bajo</span></c:if></td>
                 <td>${p.activo ? 'Activo' : 'Inactivo'}</td>
                 <td class="text-end">
-                    <a class="btn btn-sm btn-outline-secondary"
-                       href="productos?accion=editar&id=${p.idProducto}">Editar</a>
-                    <c:if test="${p.activo}">
-                        <form method="post" action="productos" class="d-inline"
-                              onsubmit="return confirm('¿Desactivar este producto?')">
-                            <input type="hidden" name="accion" value="desactivar">
-                            <input type="hidden" name="id" value="${p.idProducto}">
-                            <button class="btn btn-sm btn-outline-danger">Desactivar</button>
-                        </form>
+                    <c:if test="${sessionScope.usuario.rol == 'ADMIN'}">
+                        <a class="btn btn-sm btn-outline-secondary"
+                           href="productos?accion=editar&id=${p.idProducto}">Editar</a>
+                        <c:if test="${p.activo}">
+                            <form method="post" action="productos" class="d-inline"
+                                  onsubmit="return confirm('¿Desactivar este producto?')">
+                                <input type="hidden" name="accion" value="desactivar">
+                                <input type="hidden" name="id" value="${p.idProducto}">
+                                <button class="btn btn-sm btn-outline-danger">Desactivar</button>
+                            </form>
+                        </c:if>
                     </c:if>
                 </td>
             </tr>

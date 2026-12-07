@@ -33,6 +33,26 @@ public class SeguridadFilter extends HttpFilter {
             resp.sendRedirect(req.getContextPath() + "/login");
             return;
         }
+        
+        //3. ¿Su rol puede entrar aqui?
+        if (!"ADMIN".equals(usuario.getRol()) && soloAdmin(ruta, req)){
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Su rol no tiene permiso para esta opción.");
+            return;
+            
+        }
+        
         chain.doFilter(req, resp);
+    }
+    
+    private boolean soloAdmin(String ruta, HttpServletRequest req){
+        if (ruta.equals("/usuarios")) {
+            return true;
+        }
+        if (ruta.equals("/categorias") || ruta.equals("/productos")) {
+            //El operador solo puede ver la LISTA: NUEVO, EDITAR, GUARDAR AL DESACTIVAR
+            boolean soloVerLista = req.getMethod().equals("GET") && req.getParameter("accion") == null;
+            return !soloVerLista;
+        }
+        return false;
     }
 }

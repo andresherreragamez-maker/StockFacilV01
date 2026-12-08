@@ -1,4 +1,3 @@
-
 package com.stockfacil.dao;
 
 import com.stockfacil.config.Conexion;
@@ -10,81 +9,75 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+
 /**
  *
  * @author User
  */
 public class ProductoDAO {
-private static final String SELECT_BASE =
-        "SELECT p.*, c.nombre AS nombre_categoria " +
-        "FROM producto p JOIN categoria c ON c.id_categoria = p.id_categoria ";
-    
+
+    private static final String SELECT_BASE
+            = "SELECT p.*, c.nombre AS nombre_categoria "
+            + "FROM producto p JOIN categoria c ON c.id_categoria = p.id_categoria ";
+
     public List<Producto> listar() throws SQLException {
         String sql = SELECT_BASE + "ORDER BY p.nombre";
         List<Producto> lista = new ArrayList<>();
-        try (Connection con = Conexion.obtener();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 lista.add(mapear(rs));
             }
         }
         return lista;
     }
-    
-    public List<Producto> listarActivos()throws SQLException{
+
+    public List<Producto> listarActivos() throws SQLException {
         String sql = SELECT_BASE + "WHERE P.ACTIVO = 1 ORDER BY P.NOMBRE";
         List<Producto> lista = new ArrayList<>();
-        
-        try(Connection con = Conexion.obtener();
-            PreparedStatement ps = con.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()){
-            while(rs.next()){
+
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
                 lista.add(mapear(rs));
             }
         }
         return lista;
     }
-    
+
     // Listar productos según la categoría seleccionada
     public List<Producto> listarPorCategoria(int idCategoria) throws SQLException {
 
-    String sql = SELECT_BASE + "WHERE p.id_categoria = ? ORDER BY p.nombre";
+        String sql = SELECT_BASE + "WHERE p.id_categoria = ? ORDER BY p.nombre";
 
-    List<Producto> lista = new ArrayList<>();
+        List<Producto> lista = new ArrayList<>();
 
-    try (Connection con = Conexion.obtener();
-         PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
 
-        ps.setInt(1, idCategoria);
+            ps.setInt(1, idCategoria);
 
-        try (ResultSet rs = ps.executeQuery()) {
+            try (ResultSet rs = ps.executeQuery()) {
 
-            while (rs.next()) {
-                lista.add(mapear(rs));
+                while (rs.next()) {
+                    lista.add(mapear(rs));
+                }
             }
         }
+
+        return lista;
     }
 
-    return lista;
-}
-    
     public Producto buscarPorId(int id) throws SQLException {
         String sql = SELECT_BASE + "WHERE p.id_producto = ?";
-        try (Connection con = Conexion.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? mapear(rs) : null;
             }
         }
     }
- 
-    
+
     public boolean existeCodigo(String codigo, int idExcluir) throws SQLException {
         String sql = "SELECT COUNT(*) FROM producto WHERE codigo = ? AND id_producto <> ?";
-        try (Connection con = Conexion.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, codigo);
             ps.setInt(2, idExcluir);
             try (ResultSet rs = ps.executeQuery()) {
@@ -93,13 +86,11 @@ private static final String SELECT_BASE =
             }
         }
     }
- 
-   
+
     public void insertar(Producto p) throws SQLException {
-        String sql = "INSERT INTO producto (codigo, nombre, id_categoria, precio, stock_minimo) " +
-                     "VALUES (?, ?, ?, ?, ?)";
-        try (Connection con = Conexion.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        String sql = "INSERT INTO producto (codigo, nombre, id_categoria, precio, stock_minimo) "
+                + "VALUES (?, ?, ?, ?, ?)";
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, p.getCodigo());
             ps.setString(2, p.getNombre());
             ps.setInt(3, p.getIdCategoria());
@@ -108,12 +99,11 @@ private static final String SELECT_BASE =
             ps.executeUpdate();
         }
     }
- 
+
     public void actualizar(Producto p) throws SQLException {
-        String sql = "UPDATE producto SET codigo = ?, nombre = ?, id_categoria = ?, precio = ?, " +
-                     "stock_minimo = ?, activo = ? WHERE id_producto = ?";
-        try (Connection con = Conexion.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        String sql = "UPDATE producto SET codigo = ?, nombre = ?, id_categoria = ?, precio = ?, "
+                + "stock_minimo = ?, activo = ? WHERE id_producto = ?";
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, p.getCodigo());
             ps.setString(2, p.getNombre());
             ps.setInt(3, p.getIdCategoria());
@@ -124,18 +114,33 @@ private static final String SELECT_BASE =
             ps.executeUpdate();
         }
     }
- 
-    
+
     public void desactivar(int id) throws SQLException {
         String sql = "UPDATE producto SET activo = 0 WHERE id_producto = ?";
-        try (Connection con = Conexion.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             ps.executeUpdate();
         }
     }
-    
-    private Producto mapear(ResultSet rs) throws SQLException{
+
+    /**
+     * Semana 12, reporte 1 (RN-06): productos activos con stock bajo, los más
+     * urgentes primero.
+     */
+    public List<Producto> listarStockBajo() throws SQLException {
+        String sql = SELECT_BASE
+                + "WHERE p.activo = 1 AND p.stock <= p.stock_minimo "
+                + "ORDER BY (p.stock - p.stock_minimo), p.nombre";
+        List<Producto> lista = new ArrayList<>();
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                lista.add(mapear(rs));
+            }
+        }
+        return lista;
+    }
+
+    private Producto mapear(ResultSet rs) throws SQLException {
         Producto p = new Producto();
         p.setIdProducto(rs.getInt("id_producto"));
         p.setCodigo(rs.getString("codigo"));
@@ -147,7 +152,7 @@ private static final String SELECT_BASE =
         p.setStockMinimo(rs.getInt("stock_minimo"));
         p.setActivo(rs.getBoolean("activo"));
         return p;
-        
-        
+
     }
+
 }

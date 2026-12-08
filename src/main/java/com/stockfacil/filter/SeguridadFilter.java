@@ -45,7 +45,7 @@ public class SeguridadFilter extends HttpFilter {
     }
     
     private boolean soloAdmin(String ruta, HttpServletRequest req){
-        if (ruta.equals("/usuarios")) {
+        if (ruta.equals("/usuarios") || ruta.equals("/reportes")) {
             return true;
         }
         if (ruta.equals("/categorias") || ruta.equals("/productos")) {

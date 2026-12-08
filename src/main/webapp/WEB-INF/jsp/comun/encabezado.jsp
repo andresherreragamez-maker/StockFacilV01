@@ -13,19 +13,33 @@
         <nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
             <div class="container">
                 <a class="navbar-brand" href="${pageContext.request.contextPath}/">StockFácil</a>
-                
+
                 <c:if test="${not empty sessionScope.usuario}">
-                    
+
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item"><a class="nav-link"href="${pageContext.request.contextPath}/proveedores">Proveedores</a></li>
                         <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/categorias">Categorías</a></li>
                         <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/productos">Productos</a></li>
                         <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/movimientos">Movimientos</a></li>
-                        
+
                         <c:if test="${sessionScope.usuario.rol == 'ADMIN'}">
-                        <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/usuarios">Usuarios</a></li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   href="${pageContext.request.contextPath}/usuarios">
+                                    Usuarios
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   href="${pageContext.request.contextPath}/reportes">
+                                    Reportes
+                                </a>
+                            </li>
+
                         </c:if>
-                        
+
                     </ul>
 
                     <span class="navbar-text me-3">

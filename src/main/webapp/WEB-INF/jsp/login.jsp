@@ -3,6 +3,7 @@
 <%@ include file="comun/encabezado.jsp" %>
 
 <div class="card card-body mx-auto" style="max-width: 380px">
+    <img src="${pageContext.request.contextPath}/img/logo.png" width="88" height="88" alt="Logo StockFácil" class="mx-auto mb-3">
     <h1 class="h4 mb-3">Iniciar sesión</h1>
     
     <c:if test="${not empty error}">

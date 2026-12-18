@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+:root {
+    --bs-body-font-family: 'Poppins', 'Segoe UI', sans-serif;
+    --bs-body-color: #12372A;
+}
+body.bg-light {
+    background: #E1F4E9 !important;
+}
+.navbar.bg-dark {
+    background: #12372A !important;
+}
+.navbar-brand {
+    font-weight: 700;
+}
+.navbar .nav-link {
+    color: #E1F4E9;
+}
+.navbar .nav-link:hover {
+    color: white;
+}
+h1,h2,h3,h4,h5 {
+    color:#12372A;
+    font-weight:600;
+}
+.btn-primary,.btn-success {
+    --bs-btn-bg:#287451;
+    --bs-btn-border-color:#287451;
+    --bs-btn-hover-bg:#12372A;
+    --bs-btn-hover-border-color:#12372A;
+    --bs-btn-active-bg:#12372A;
+    --bs-btn-active-border-color:#12372A;
+}
+.btn-outline-secondary {
+    color:#12372A;
+    border-color:#36966B;
+}
+.card {
+    border:1px solid #c8e3d3;
+    border-radius: 16px;
+    box-shadow:0 4px 16px #12372a0d;
+}
+.modulo-icono {
+    background:#E1F4E9;
+    color:#12372A;
+    font-size:2rem;
+    width:64px;
+    height:64px;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+}
+.table thead th {
+    background:#12372A;
+    color:white;
+}
+.table {
+    vertical-align:middle;
+}
+.form-control:focus,.form-select:focus {
+    border-color:#36966B;
+    box-shadow:0 0 0 .2rem #36966b33;
+}

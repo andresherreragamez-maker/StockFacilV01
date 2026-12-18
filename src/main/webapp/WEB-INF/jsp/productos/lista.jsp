@@ -20,7 +20,11 @@
       action="${pageContext.request.contextPath}/productos"
       class="card card-body mb-3">
 
-    <div class="row align-items-end">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label" for="buscar">Buscar por nombre o código</label>
+            <input class="form-control" id="buscar" name="buscar" placeholder="Ejemplo: agua" value="<c:out value='${buscar}'/>">
+        </div>
 
         <div class="col-md-5">
 
@@ -70,6 +74,9 @@
             <th class="text-end">Stock</th><th>Estado</th><th></th></tr>
     </thead>
     <tbody>
+        <c:if test="${empty productos}">
+            <tr><td colspan="7" class="text-center text-muted py-4">No se encontraron productos que coincidan con los filtros.</td></tr>
+        </c:if>
         <c:forEach var="p" items="${productos}">
             <tr class="${p.stockBajo && p.activo ? 'table-warning' : ''}">
                 <td><c:out value="${p.codigo}"/></td>

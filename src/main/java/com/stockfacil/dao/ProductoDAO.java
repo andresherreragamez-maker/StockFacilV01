@@ -64,6 +64,27 @@ public class ProductoDAO {
 
         return lista;
     }
+    
+    public List<Producto> buscar(String texto, Integer categoria) throws SQLException {
+        String sql = SELECT_BASE + "WHERE 1=1";
+        if (!texto.isEmpty()) sql += " AND (LOWER(p.nombre) LIKE ? OR LOWER(p.codigo) LIKE ?)";
+        if (categoria != null) sql += " AND p.id_categoria = ?";
+        sql += " ORDER BY p.nombre";
+        List<Producto> lista = new ArrayList<>();
+        try (Connection con = Conexion.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
+            int i = 1;
+            if (!texto.isEmpty()) {
+                String patron = "%" + texto.toLowerCase(java.util.Locale.ROOT) + "%";
+                ps.setString(i++, patron);
+                ps.setString(i++, patron);
+            }
+            if (categoria != null) ps.setInt(i, categoria);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) lista.add(mapear(rs));
+            }
+        }
+        return lista;
+    }
 
     public Producto buscarPorId(int id) throws SQLException {
         String sql = SELECT_BASE + "WHERE p.id_producto = ?";

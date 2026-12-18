@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-
+package com.stockfacil.controller;
 import com.stockfacil.dao.CategoriaDAO;
 import com.stockfacil.dao.MovimientoDAO;
 import com.stockfacil.dao.ProductoDAO;
@@ -57,7 +57,7 @@ public class ReporteServlet extends HttpServlet {
      * Convierte el texto "2026-11-30" en fecha; si viene vacío o mal escrito,
      * usa la fecha por defecto.
      */
-    private LocalDate leerFecha(String texto, LocalDate porDefecto) {
+    static LocalDate leerFecha(String texto, LocalDate porDefecto) {
         try {
             return (texto == null || texto.isBlank()) ? porDefecto : LocalDate.parse(texto);
         } catch (DateTimeParseException e) {

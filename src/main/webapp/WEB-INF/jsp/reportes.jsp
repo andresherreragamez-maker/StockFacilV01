@@ -5,7 +5,12 @@
 <h1 class="h3 mb-4">Reportes</h1> 
 
 <%-- Reporte 1: stock bajo --%> 
-<h2 class="h5">Productos con stock bajo</h2> 
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+<h2 class="h5 mb-0">Productos con stock bajo</h2>
+<a class="btn btn-sm btn-success" href="excel?reporte=stockBajo">Exportar a Excel</a>
+</div>
+
 <table class="table table-sm bg-white mb-5"> 
     <thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th class="text-end">Stock</th><th 
                 class="text-end">Mínimo</th></tr></thead> 
@@ -22,16 +27,33 @@
 
 <%-- Reporte 2: movimientos por rango de fechas --%> 
 <h2 class="h5">Movimientos por fecha</h2> 
-<c:if test="${not empty error}"><div class="alert alert-warning">${error}</div></c:if> 
+<c:if test="${not empty error}"><div class="alert alert-warning">${error}</div>
+</c:if> 
     <form method="get" action="reportes" class="row g-2 align-items-end mb-3"> 
-        <div class="col-auto"><label class="form-label">Desde</label> 
+        <div class="col-auto">
+            <label class="form-label">Desde</label> 
             <input class="form-control" type="date" name="desde" value="${desde}"></div> 
-    <div class="col-auto"><label class="form-label">Hasta</label> 
+    <div class="col-auto">
+        <label class="form-label">Hasta</label> 
         <input class="form-control" type="date" name="hasta" value="${hasta}"></div> 
-    <div class="col-auto"><button class="btn btn-primary">Consultar</button></div> 
+    <div class="col-auto">
+        <button class="btn btn-primary">Consultar</button>
+        <div class="col-auto">
+    <a class="btn btn-success btn-sm"
+       href="excel?reporte=movimientos&desde=${desde}&hasta=${hasta}">
+        Exportar a Excel
+    </a>
+</div>
+        
+    </div> 
 </form> 
 <table class="table table-sm bg-white mb-5"> 
-    <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th class="text
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Producto</th>
+            <th>Tipo</th>
+            <th class="text
                                                                        end">Cantidad</th><th>Usuario</th></tr></thead> 
     <tbody> 
         <c:forEach var="m" items="${movimientos}"> 
